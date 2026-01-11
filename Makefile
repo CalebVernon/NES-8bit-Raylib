@@ -6,12 +6,12 @@ LIBS = -L"C:/raylib/lib" -lraylib -lopengl32 -lgdi32 -lwinmm
 SRC = $(wildcard src/*.c)
 
 REGIONS = us
-TARGETS = $(patsubst %,build/%_pc/engine.exe,$(REGIONS))
+TARGETS = $(patsubst %,build/%_pc/supermariobrothers.exe,$(REGIONS))
 
 all: $(TARGETS)
 
 # build rule for each region
-build/%_pc/engine.exe: $(SRC)
+build/%_pc/supermariobrothers.exe: $(SRC)
 	@echo "Building $@..."
 	@mkdir -p build/$*_pc                  # create folder if missing
 	$(CC) $(SRC) -o $@ $(CFLAGS) $(LIBS)

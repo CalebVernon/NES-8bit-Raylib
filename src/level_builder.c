@@ -11,9 +11,9 @@ Level CreateBasicLevel() {
         }
     }
 
-    // Explicitly fill bottom two rows
-    int bottomRow1 = LEVEL_HEIGHT - 3; // second-to-last row
-    int bottomRow2 = LEVEL_HEIGHT - 2; // last row
+    // Explicitly fill bottom two rowss
+    int bottomRow1 = LEVEL_HEIGHT - 4; // second-to-last row
+    int bottomRow2 = LEVEL_HEIGHT - 3; // last row
 
     for (int x = 0; x < LEVEL_WIDTH; x++) {
         level.tiles[bottomRow1][x] = 0;

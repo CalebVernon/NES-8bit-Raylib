@@ -4,39 +4,66 @@
 #include "player.h"
 
 #define NES_WIDTH 256
-#define NES_HEIGHT 240
-#define SCALE 3   // how much bigger the window should be
+#define NES_HEIGHT 224
+#define SCALE 3   // window scale
 
 int main(void)
 {
-    // Initialize window
+    // ----- INIT -----
     InitWindow(NES_WIDTH * SCALE, NES_HEIGHT * SCALE, "NES Engine Starter");
 
     // NES-resolution render target
     RenderTexture2D target = LoadRenderTexture(NES_WIDTH, NES_HEIGHT);
 
-    // Create player
+    // Player
     Player player = SpawnPlayer(100, 50);
 
-    // Load tileset (256x256 image, 16x16 tiles)
+    // Tileset (16x16 tiles)
     Tileset tileset = LoadTileset("assets/tileset.png");
 
-    // Create level (ground on bottom rows)
+    // Level (ground on bottom rows)
     Level level = CreateBasicLevel();
 
     SetTargetFPS(60);
 
+    // Camera X (forward-only)
+    float cameraX = 0.0f;
+
+    // -------- GAME LOOP --------
     while (!WindowShouldClose())
     {
         // -------- UPDATE --------
         UpdatePlayer(&player, &level);
 
+        // -------- CAMERA (forward-only) --------
+        float centerX = NES_WIDTH / 2.0f;
+        float desiredCameraX = player.position.x - centerX;
+
+        if (desiredCameraX > cameraX) cameraX = desiredCameraX; // only scroll forward
+        if (cameraX < 0) cameraX = 0;                           // clamp to 0
+
         // -------- DRAW TO NES TEXTURE --------
         BeginTextureMode(target);
         ClearBackground(BLACK);
 
-        DrawLevel(&level, &tileset, 1);
-        DrawPlayer(&player);
+        // Draw level with camera offset
+        for (int y = 0; y < LEVEL_HEIGHT; y++) {
+            for (int x = 0; x < LEVEL_WIDTH; x++) {
+                int tileIndex = level.tiles[y][x];
+                if (tileIndex >= 0 && tileIndex < tileset.count) {
+                    Rectangle src = tileset.tileRecs[tileIndex];
+                    Vector2 pos = {
+                        x * TILE_SIZE - cameraX, // subtract cameraX for scrolling
+                        y * TILE_SIZE
+                    };
+                    DrawTextureRec(tileset.texture, src, pos, WHITE);
+                }
+            }
+        }
+
+        // Draw player with camera offset
+        Vector2 playerPos = { player.position.x - cameraX, player.position.y };
+        DrawPlayerAt(&player, playerPos); // <-- new function that takes position
 
         EndTextureMode();
 
@@ -56,6 +83,7 @@ int main(void)
         EndDrawing();
     }
 
+    // ----- CLEANUP -----
     UnloadTileset(&tileset);
     UnloadRenderTexture(target);
     CloseWindow();

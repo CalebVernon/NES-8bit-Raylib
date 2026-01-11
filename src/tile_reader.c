@@ -24,8 +24,9 @@ Tileset LoadTileset(const char* filename) {
         }
     }
 
-    // Upload to GPU once
     ts.texture = LoadTextureFromImage(img);
+    // Add this line here:
+    SetTextureFilter(ts.texture, TEXTURE_FILTER_POINT);
 
     // Calculate tile rectangles
     ts.count = 0;
@@ -49,4 +50,26 @@ void DrawTile(Tileset* ts, int tileIndex, Vector2 pos) {
 void UnloadTileset(Tileset* ts) {
     UnloadTexture(ts->texture);
     ts->count = 0;
+}
+// Returns a Texture2D containing just one tile
+Texture2D GetTileTexture(Tileset* ts, int tileIndex) {
+    if (tileIndex < 0 || tileIndex >= ts->count) return (Texture2D){0};
+    
+    // 1. Get the rectangle for this tile
+    Rectangle rec = ts->tileRecs[tileIndex];
+    
+    // 2. Turn the GPU texture back into an Image (CPU RAM)
+    Image fullImg = LoadImageFromTexture(ts->texture);
+    
+    // 3. Crop just the tile we want
+    Image tileImg = ImageFromImage(fullImg, rec); 
+    
+    // 4. Turn that small image into its own GPU texture
+    Texture2D tileTex = LoadTextureFromImage(tileImg);
+    
+    // 5. Clean up CPU memory
+    UnloadImage(tileImg);
+    UnloadImage(fullImg);
+    
+    return tileTex;
 }

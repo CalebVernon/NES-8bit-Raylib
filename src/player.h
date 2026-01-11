@@ -11,12 +11,14 @@ typedef struct {
     float width;
     float height;
     float speed;
+    int facing;
     bool onGround;
     Color color;
+    
 } Player;
 
 Player SpawnPlayer(float x, float y);
 void UpdatePlayer(Player* player, Level* level);
-void DrawPlayer(Player* player);
+void DrawPlayerAt(Player* player, Vector2 pos);
 
 #endif
